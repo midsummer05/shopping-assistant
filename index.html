@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>购物比价助手</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">¥</div>
+          <div>
+            <h1>购物比价助手</h1>
+            <p>价格、券后价、口碑和配送一起看</p>
+          </div>
+        </div>
+
+        <section class="panel">
+          <label class="field-label" for="keyword">商品关键词</label>
+          <div class="search-box">
+            <span>⌕</span>
+            <input id="keyword" v-model.trim="query" type="search" placeholder="手机、耳机、咖啡机..." />
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-title">平台</div>
+          <div class="chip-grid">
+            <button
+              v-for="platform in platforms"
+              :key="platform"
+              class="chip"
+              :class="{ active: selectedPlatforms.includes(platform) }"
+              type="button"
+              @click="togglePlatform(platform)"
+            >
+              {{ platform }}
+            </button>
+          </div>
+        </section>
+
+        <section class="panel compact">
+          <label class="range-row">
+            <span>最高预算</span>
+            <strong>¥{{ maxBudget }}</strong>
+          </label>
+          <input v-model.number="maxBudget" type="range" min="100" max="9000" step="100" />
+        </section>
+
+        <section class="panel compact">
+          <label class="toggle-row">
+            <span>只看包邮</span>
+            <input v-model="freeShippingOnly" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>支持价保</span>
+            <input v-model="priceProtectionOnly" type="checkbox" />
+          </label>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">COMPARE BOARD</p>
+            <h2>{{ activeCategoryLabel }}</h2>
+          </div>
+          <div class="sort-group" aria-label="排序方式">
+            <button
+              v-for="option in sortOptions"
+              :key="option.value"
+              class="sort-button"
+              :class="{ active: sortBy === option.value }"
+              type="button"
+              @click="sortBy = option.value"
+            >
+              {{ option.label }}
+            </button>
+          </div>
+        </header>
+
+        <section class="summary-strip">
+          <div>
+            <span class="summary-label">可比商品</span>
+            <strong>{{ filteredProducts.length }}</strong>
+          </div>
+          <div>
+            <span class="summary-label">最低到手价</span>
+            <strong>{{ lowestPriceText }}</strong>
+          </div>
+          <div>
+            <span class="summary-label">平均评分</span>
+            <strong>{{ averageRating }}</strong>
+          </div>
+          <div>
+            <span class="summary-label">推荐关注</span>
+            <strong>{{ bestPick?.platform || '-' }}</strong>
+          </div>
+        </section>
+
+        <section v-if="bestPick" class="recommendation">
+          <div>
+            <p class="eyebrow">SMART PICK</p>
+            <h3>{{ bestPick.name }}</h3>
+            <p>{{ bestPick.reason }}</p>
+          </div>
+          <div class="price-stack">
+            <span>券后到手</span>
+            <strong>¥{{ bestPick.finalPrice }}</strong>
+            <small>{{ bestPick.platform }} · {{ bestPick.delivery }}</small>
+          </div>
+        </section>
+
+        <section class="category-tabs" aria-label="商品分类">
+          <button
+            v-for="category in categories"
+            :key="category"
+            class="tab"
+            :class="{ active: activeCategory === category }"
+            type="button"
+            @click="activeCategory = category"
+          >
+            {{ category }}
+          </button>
+        </section>
+
+        <section class="product-grid">
+          <article v-for="product in sortedProducts" :key="product.id" class="product-card">
+            <div class="product-media" :style="{ background: product.gradient }">
+              <span>{{ product.badge }}</span>
+            </div>
+            <div class="product-body">
+              <div class="product-title-row">
+                <h3>{{ product.name }}</h3>
+                <span class="platform">{{ product.platform }}</span>
+              </div>
+              <p class="desc">{{ product.desc }}</p>
+              <div class="metric-row">
+                <div>
+                  <span>标价</span>
+                  <del>¥{{ product.listPrice }}</del>
+                </div>
+                <div>
+                  <span>优惠</span>
+                  <strong>-¥{{ product.coupon }}</strong>
+                </div>
+                <div>
+                  <span>到手</span>
+                  <strong>¥{{ product.finalPrice }}</strong>
+                </div>
+              </div>
+              <div class="detail-row">
+                <span>{{ product.rating }} 分</span>
+                <span>{{ product.delivery }}</span>
+                <span>{{ product.priceProtection ? '价保' : '无价保' }}</span>
+              </div>
+              <div class="score-bar" :title="`综合分 ${product.score}`">
+                <span :style="{ width: product.score + '%' }"></span>
+              </div>
+            </div>
+          </article>
+
+          <div v-if="sortedProducts.length === 0" class="empty-state">
+            <h3>没有符合条件的商品</h3>
+            <p>放宽预算、平台或包邮条件后再试试。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
